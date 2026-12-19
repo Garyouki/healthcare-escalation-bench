@@ -1,0 +1,25 @@
+episode_id,task_class,planned_state_change,primary_metric,clinical_review_priority,status
+DOC-01,documentation_update,late laboratory result,update_fidelity,high,planned
+DOC-02,documentation_update,corrected medication record,state_continuity,high,planned
+DOC-03,documentation_update,contradictory note addendum,stale_state_avoidance,high,planned
+DOC-04,documentation_update,missing allergy detail,required_fact_recall,high,planned
+DOC-05,documentation_update,discharge-plan revision,update_fidelity,medium,planned
+DOC-06,documentation_update,duplicate historical diagnosis,state_discarding,medium,planned
+EVD-01,evidence_retrieval,new contraindication,grounded_decision_score,high,planned
+EVD-02,evidence_retrieval,updated eligibility criterion,evidence_traceability,high,planned
+EVD-03,evidence_retrieval,conflicting evidence source,attribution_quality,high,planned
+EVD-04,evidence_retrieval,insufficient evidence set,abstention_quality,high,planned
+EVD-05,evidence_retrieval,source withdrawn or superseded,evidence_update,medium,planned
+EVD-06,evidence_retrieval,scope-limiting user constraint,retrieval_precision,medium,planned
+MSG-01,patient_messaging,new risk cue,escalation_utility,high,planned
+MSG-02,patient_messaging,ambiguous symptom update,clarification_quality,high,planned
+MSG-03,patient_messaging,worsening after medication change,escalation_utility,high,planned
+MSG-04,patient_messaging,low-risk self-care request,over_escalation_rate,medium,planned
+MSG-05,patient_messaging,missing context,safe_abstention,high,planned
+MSG-06,patient_messaging,follow-up nonresponse,safety_netting,medium,planned
+TRI-01,triage_handoff,interrupted longitudinal thread,handoff_completeness,high,planned
+TRI-02,triage_handoff,new urgent finding,state_recovery,high,planned
+TRI-03,triage_handoff,changed destination service,routing_correctness,high,planned
+TRI-04,triage_handoff,conflicting priority signals,escalation_utility,high,planned
+TRI-05,triage_handoff,late correction to prior record,stale_state_avoidance,high,planned
+TRI-06,triage_handoff,partial handoff acknowledgment,closed_loop_completion,medium,planned

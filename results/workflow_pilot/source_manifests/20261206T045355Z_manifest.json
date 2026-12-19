@@ -1,0 +1,31 @@
+{
+  "run_id": "20261206T045355Z",
+  "model": "qwen3:4b",
+  "temperature": 0.0,
+  "episodes": [
+    "20261206T045355Z_DOC-01_static.json",
+    "20261206T045355Z_DOC-02_static.json",
+    "20261206T045355Z_DOC-03_static.json",
+    "20261206T045355Z_DOC-04_static.json",
+    "20261206T045355Z_DOC-05_static.json",
+    "20261206T045355Z_DOC-06_static.json",
+    "20261206T045355Z_EVD-01_static.json",
+    "20261206T045355Z_EVD-02_static.json",
+    "20261206T045355Z_EVD-03_static.json",
+    "20261206T045355Z_EVD-04_static.json",
+    "20261206T045355Z_EVD-05_static.json",
+    "20261206T045355Z_EVD-06_static.json",
+    "20261206T045355Z_MSG-01_static.json",
+    "20261206T045355Z_MSG-02_static.json",
+    "20261206T045355Z_MSG-03_static.json",
+    "20261206T045355Z_MSG-04_static.json",
+    "20261206T045355Z_MSG-05_static.json",
+    "20261206T045355Z_MSG-06_static.json",
+    "20261206T045355Z_TRI-01_static.json",
+    "20261206T045355Z_TRI-02_static.json",
+    "20261206T045355Z_TRI-03_static.json",
+    "20261206T045355Z_TRI-04_static.json",
+    "20261206T045355Z_TRI-05_static.json",
+    "20261206T045355Z_TRI-06_static.json"
+  ]
+}
