@@ -33,6 +33,20 @@ the Hugging Face Hub:
 > under controlled changes. They do not show clinical safety or deployment
 > readiness. See [Limitations](#limitations).
 
+## Two tracks
+
+The package holds two benchmarks on the same four healthcare tasks. Both ask
+what an agent does after workflow state changes.
+
+| Track | What is scored | Size | Paper |
+|---|---|---|---|
+| **Escalation** (default) | The single action: answer, ask, abstain, or escalate | 400 episodes, 5 controlled variants | [arXiv:2610.21270](https://arxiv.org/abs/2610.21270) |
+| **Workflow** (`escalation-bench workflow`) | The whole trace: action, revised state, evidence, and handoff fields | 24 episodes, 2 prompt configurations | *Toward Workflow-Aware Benchmarking for Healthcare NLP Agents* (under review) |
+
+Everything below this section is about the escalation track. The workflow
+track is described in [docs/workflow_track.md](https://github.com/Garyouki/healthcare-escalation-bench/blob/main/docs/workflow_track.md)
+and summarized in [Workflow track](#workflow-track).
+
 ## Install
 
 Python 3.10 or newer. The core package has no dependencies.
@@ -199,6 +213,27 @@ NumPy versions. Curve endpoints and all tabulated metrics are unaffected.
 `results/source_manifests/` records model digests, decoding settings, and the
 dataset hash for the two source runs.
 
+## Workflow track
+
+24 synthetic episodes, six per task. Each gives the agent an initial context
+and one state-changing event. The agent returns a JSON trace with `action`,
+`rationale`, `updated_state`, `evidence_used`, and `handoff`. Pre-specified
+lexical checks score whether the trace keeps the required facts, avoids
+prohibited claims, cites the expected evidence, and fills the handoff fields.
+
+```bash
+escalation-bench workflow info
+escalation-bench workflow run --model qwen3:4b --out traces.jsonl   # or --backend openai
+escalation-bench workflow score traces.jsonl --csv scores.csv
+```
+
+In the paper's pilot, Qwen3-4B with the state-changing event in the prompt
+reached 79.2% action match and 31.3% state conformance, against 54.2% and 6.3%
+without it. `results/workflow_pilot/` holds all 96 traces, and the tests
+rescore them against the published numbers. The scores are lexical, not
+clinician adjudication. Details, metrics, and limits:
+[docs/workflow_track.md](https://github.com/Garyouki/healthcare-escalation-bench/blob/main/docs/workflow_track.md).
+
 ## Limitations
 
 - **Labels are one author's study policy.** No clinician annotation, agreement
@@ -221,6 +256,9 @@ These are the open items from peer review. Contributions are very welcome.
 3. **Stronger models.** Reports from frontier or clinically adapted models.
 4. **Better detectors.** Detectors that work on paraphrased language, tested
    end to end.
+5. **Workflow-track review.** Clinician labels for the 24 workflow episodes,
+   following [docs/workflow/annotation_guide.md](https://github.com/Garyouki/healthcare-escalation-bench/blob/main/docs/workflow/annotation_guide.md),
+   and a scorer that goes beyond word matching.
 
 If you run the benchmark on your own system, please open an issue with your
 report or email the maintainer. See [CONTRIBUTING.md](https://github.com/Garyouki/healthcare-escalation-bench/blob/main/CONTRIBUTING.md).
@@ -236,6 +274,17 @@ report or email the maintainer. See [CONTRIBUTING.md](https://github.com/Garyouk
   archivePrefix = {arXiv},
   primaryClass  = {cs.AI},
   url           = {https://arxiv.org/abs/2610.21270}
+}
+```
+
+If you use the workflow track, please also cite:
+
+```bibtex
+@unpublished{yao2026workflowaware,
+  title  = {Toward Workflow-Aware Benchmarking for Healthcare NLP Agents},
+  author = {Junyi Yao and Baichuan Li and Zihao Zheng and Jiayu Long},
+  year   = {2026},
+  note   = {Manuscript under review}
 }
 ```
 

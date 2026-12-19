@@ -37,3 +37,17 @@ preferred-citation:
     - type: other
       value: "arXiv:2610.21270"
   url: "https://arxiv.org/abs/2610.21270"
+references:
+  - type: unpublished
+    title: "Toward Workflow-Aware Benchmarking for Healthcare NLP Agents"
+    notes: "Manuscript under review. Companion paper of the workflow track (docs/workflow_track.md)."
+    authors:
+      - family-names: Yao
+        given-names: Junyi
+      - family-names: Li
+        given-names: Baichuan
+      - family-names: Zheng
+        given-names: Zihao
+      - family-names: Long
+        given-names: Jiayu
+    year: 2026

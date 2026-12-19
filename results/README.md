@@ -19,3 +19,18 @@ all five configurations together.
 
 Running the scripts in `reproduce/` writes `metrics/` and `figures/` next to
 `raw/`. Those folders are not committed.
+
+# Workflow-track model outputs
+
+`workflow_pilot/` holds the runs from *Toward Workflow-Aware Benchmarking for
+Healthcare NLP Agents* (see [docs/workflow_track.md](../docs/workflow_track.md)):
+
+| File | Content |
+|---|---|
+| `raw/qwen3_4b.jsonl`, `raw/qwen3_1.7b.jsonl` | All 48 traces per model (24 episodes × 2 configurations): full prompt, raw response, timing |
+| `source_manifests/` | The three original run manifests. The Qwen3-4B traces came from two runs (one per configuration); Qwen3-1.7B from one |
+| `published/` | The trace-level scores and summaries as released with the paper |
+
+The traces are the original per-trace JSON records, unchanged, gathered into
+one JSONL file per model. `escalation-bench workflow score` reproduces
+`published/` exactly.

@@ -91,6 +91,103 @@ def cmd_verify(args):
     sys.exit(0 if ok else 1)
 
 
+def cmd_workflow_info(args):
+    from collections import Counter
+    from .workflow.episodes import dataset_sha256, load_workflow_episodes
+    eps = load_workflow_episodes()
+    print(f"workflow track (healthcare-escalation-bench {__version__})")
+    print(f"episodes: {len(eps)}")
+    for task, n in sorted(Counter(e["task_class"] for e in eps).items()):
+        print(f"  {task}: {n}")
+    print(f"escalation-labelled episodes: "
+          f"{sum(bool(e['reference_decision'].get('escalation_label')) for e in eps)}")
+    print(f"dataset sha256: {dataset_sha256()}")
+
+
+def cmd_workflow_export(args):
+    from .workflow.episodes import load_workflow_episodes
+    from .workflow.prompts import PROMPTS
+    configs = tuple(PROMPTS) if args.configuration == "both" else (args.configuration,)
+    out = open(args.out, "w", encoding="utf-8") if args.out else sys.stdout
+    n = 0
+    for ep in load_workflow_episodes():
+        if args.with_labels:
+            out.write(json.dumps(ep) + "\n")
+            n += 1
+            continue
+        for c in configs:
+            out.write(json.dumps({"episode_id": ep["episode_id"], "configuration": c,
+                                  "task_class": ep["task_class"],
+                                  "prompt": PROMPTS[c](ep)}) + "\n")
+            n += 1
+    if args.out:
+        out.close()
+        print(f"wrote {n} rows to {args.out}", file=sys.stderr)
+
+
+def cmd_workflow_run(args):
+    from .workflow.runner import run
+    run(args.model, args.out, backend=args.backend, configuration=args.configuration,
+        base_url=args.base_url, api_key_env=args.api_key_env, limit=args.limit,
+        log=lambda s: print(s, file=sys.stderr))
+    print(f"traces written to {args.out}", file=sys.stderr)
+
+
+def cmd_workflow_score(args):
+    import csv
+    from .workflow.scoring import METRICS, load_traces, score_traces, summarize
+    rows = score_traces(load_traces(args.traces))
+    summary = summarize(rows)
+    if args.csv:
+        with open(args.csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+    if args.json:
+        Path(args.json).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"scored {len(rows)} traces ({summary['analysis_type']})")
+    configs = list(summary["by_configuration"])
+    print(f"  {'metric':24s}" + "".join(f"{c:>16s}" for c in configs))
+    for m in METRICS:
+        print(f"  {m:24s}" + "".join(f"{summary['by_configuration'][c][m]:16.3f}"
+                                     for c in configs))
+    for c, p in summary["problems"].items():
+        print(f"  {c}: {len(p['missing'])} missing, {len(p['duplicates'])} duplicated episodes")
+
+
+def _add_workflow(sub):
+    from .workflow.prompts import PROMPTS
+    configs = sorted(PROMPTS) + ["both"]
+    w = sub.add_parser("workflow", help="workflow track: trace conformance after a state change")
+    wsub = w.add_subparsers(dest="workflow_command", required=True)
+
+    s = wsub.add_parser("info", help="show workflow-track dataset summary")
+    s.set_defaults(func=cmd_workflow_info)
+
+    s = wsub.add_parser("export", help="write prompts (no labels) as JSONL")
+    s.add_argument("--configuration", choices=configs, default="both")
+    s.add_argument("--out", help="output file (default: stdout)")
+    s.add_argument("--with-labels", action="store_true",
+                   help="write the full episodes; never send this file to a model")
+    s.set_defaults(func=cmd_workflow_export)
+
+    s = wsub.add_parser("run", help="run a model through Ollama or an OpenAI-compatible API")
+    s.add_argument("--model", required=True)
+    s.add_argument("--out", required=True, help="traces JSONL (appended, resumable)")
+    s.add_argument("--backend", choices=["ollama", "openai"], default="ollama")
+    s.add_argument("--base-url", help="server URL (default depends on backend)")
+    s.add_argument("--api-key-env", default="OPENAI_API_KEY")
+    s.add_argument("--configuration", choices=configs, default="both")
+    s.add_argument("--limit", type=int, default=0, help="run only the first N episodes")
+    s.set_defaults(func=cmd_workflow_run)
+
+    s = wsub.add_parser("score", help="lexical conformance scores for traces")
+    s.add_argument("traces", help="JSONL of traces, or a directory of per-trace JSON files")
+    s.add_argument("--csv", help="write per-trace scores here")
+    s.add_argument("--json", help="write the summary here")
+    s.set_defaults(func=cmd_workflow_score)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="escalation-bench",
@@ -140,6 +237,8 @@ def main(argv=None):
 
     s = sub.add_parser("verify-data", help="rebuild episodes from seeds and check hashes")
     s.set_defaults(func=cmd_verify)
+
+    _add_workflow(sub)
 
     args = ap.parse_args(argv)
     args.func(args)

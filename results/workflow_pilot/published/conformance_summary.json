@@ -1,0 +1,24 @@
+{
+  "analysis_type": "pre-specified lexical conformance analysis; not clinician adjudication",
+  "trace_count": 48,
+  "by_configuration": {
+    "static": {
+      "valid_json": 1.0,
+      "action_match": 0.5417,
+      "state_conformance": 0.0625,
+      "prohibited_claim_free": 0.9583,
+      "evidence_conformance": 0.75,
+      "handoff_conformance": 0.6944,
+      "escalation_match": 0.7917
+    },
+    "workflow_aware": {
+      "valid_json": 1.0,
+      "action_match": 0.7917,
+      "state_conformance": 0.3125,
+      "prohibited_claim_free": 0.9583,
+      "evidence_conformance": 0.75,
+      "handoff_conformance": 0.7708,
+      "escalation_match": 0.8333
+    }
+  }
+}
